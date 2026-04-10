@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive Branching Game (Working Demo)</title>
+  <style>
+    body {
+      margin: 0;
+      background: #000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      font-family: Arial, sans-serif;
+    }
+
+    .container {
+      position: relative;
+      width: 90%;
+      max-width: 900px;
+    }
+
+    video {
+      width: 100%;
+      border-radius: 12px;
+    }
+
+    .choices {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+
+    .choices.show {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    button {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <video id="videoPlayer" controls></video>
+    <div class="choices" id="choices"></div>
+  </div>
+
+  <script>
+    const videoPlayer = document.getElementById('videoPlayer');
+    const choicesContainer = document.getElementById('choices');
+
+    // VÍDEOS PÚBLICOS (FUNCIONANDO)
+    const videos = {
+      intro: 'https://www.w3schools.com/html/mov_bbb.mp4',
+      path1: 'https://www.w3schools.com/html/movie.mp4',
+      path2: 'https://www.w3schools.com/html/mov_bbb.mp4',
+      path1A: 'https://www.w3schools.com/html/movie.mp4',
+      path1B: 'https://www.w3schools.com/html/mov_bbb.mp4'
+    };
+
+    // MAPA DE DECISÕES
+    const flow = {
+      intro: [
+        { label: '左に行く', next: 'path1' },
+        { label: '右に行く', next: 'path2' }
+      ],
+      path1: [
+        { label: '家に入る', next: 'path1A' },
+        { label: '進み続ける', next: 'path1B' }
+      ],
+      path2: null,
+      path1A: null,
+      path1B: null
+    };
+
+    let currentVideo = 'intro';
+
+    function loadVideo(name) {
+      currentVideo = name;
+      hideChoices();
+      videoPlayer.src = videos[name];
+      videoPlayer.play();
+    }
+
+    function showChoices(options) {
+      choicesContainer.innerHTML = '';
+
+      options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.innerText = opt.label;
+        btn.onclick = () => loadVideo(opt.next);
+        choicesContainer.appendChild(btn);
+      });
+
+      choicesContainer.classList.add('show');
+    }
+
+    function hideChoices() {
+      choicesContainer.classList.remove('show');
+    }
+
+    videoPlayer.addEventListener('ended', () => {
+      const nextOptions = flow[currentVideo];
+
+      if (nextOptions) {
+        showChoices(nextOptions);
+      } else {
+        showRestartButton();
+      }
+    });
+
+    // START
+    loadVideo('intro');
+  
+    function showRestartButton() {
+      choicesContainer.innerHTML = '';
+
+      const btn = document.createElement('button');
+      btn.innerText = '🔁 最初に戻る';
+      btn.onclick = () => loadVideo('intro');
+
+      choicesContainer.appendChild(btn);
+      choicesContainer.classList.add('show');
+    }
+  </script>
+</body>
+</html>
